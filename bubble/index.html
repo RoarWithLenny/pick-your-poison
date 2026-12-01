@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#10172b"><meta name="description" content="Pop colourful bubbles, beat clever levels and take on a fresh daily challenge. Free bubble shooter game.">
+<title>Bubble Burst - Pop, Aim, Win</title>
+<style>
+:root{--bg:#10172b;--panel:#1b2540;--ink:#f7f8ff;--muted:#aab5d2;--pink:#ff5d91;--cyan:#48d9ed;--gold:#ffd166}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at 50% -10%,#29365f 0%,var(--bg) 60%);color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overscroll-behavior:none}
+body{min-height:100svh;display:flex;justify-content:center}.app{width:min(100%,520px);min-height:100svh;padding:env(safe-area-inset-top) 14px calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+header{display:flex;align-items:center;justify-content:space-between;padding:7px 2px}.brand{font-weight:950;letter-spacing:-1px;font-size:22px}.brand span{color:var(--cyan)}.stats{display:flex;gap:8px}.pill{background:#ffffff12;border:1px solid #ffffff20;border-radius:30px;padding:7px 11px;font-size:13px;font-weight:800}
+.panel{background:linear-gradient(145deg,#202c4b,#18223b);border:1px solid #ffffff1c;border-radius:20px;padding:12px;box-shadow:0 12px 35px #0003}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:8px}.level{font-weight:900}.goal{color:var(--muted);font-size:12px}.progress{height:7px;background:#ffffff18;border-radius:20px;overflow:hidden;margin-top:8px}.bar{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),#9b8cff);border-radius:20px;transition:width .2s}
+.gamewrap{position:relative;flex:1;min-height:390px;max-height:660px;overflow:hidden;border-radius:22px;background:linear-gradient(180deg,#1a2747,#111a31);border:1px solid #ffffff20;box-shadow:inset 0 0 35px #0003}
+canvas{width:100%;height:100%;display:block;touch-action:none}
+.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:22px;background:#0b1124cc;backdrop-filter:blur(7px);text-align:center}
+.modal{width:min(100%,330px);background:#202c4b;border:1px solid #ffffff28;border-radius:22px;padding:24px 20px;box-shadow:0 18px 50px #0007}.modal h1{font-size:29px;line-height:1.05;margin:0 0 9px;letter-spacing:-1px}.modal p{color:var(--muted);line-height:1.45;font-size:14px;margin:0 0 18px}
+button{border:0;border-radius:15px;padding:13px 17px;font:800 15px system-ui;cursor:pointer;color:#11182a;background:linear-gradient(100deg,#55e0ef,#8ef0d2);box-shadow:0 5px 0 #278b9a;touch-action:manipulation}button:active{transform:translateY(2px);box-shadow:0 3px 0 #278b9a}button.secondary{background:#ffffff14;color:var(--ink);box-shadow:none;border:1px solid #ffffff25}button:disabled{opacity:.5;cursor:default}.actions{display:flex;gap:9px;justify-content:center;flex-wrap:wrap}.bottom{display:flex;align-items:center;justify-content:space-between;gap:8px}.hint{font-size:12px;color:var(--muted)}.smallbtn{padding:9px 12px;border-radius:12px;font-size:12px}
+.hidden{display:none!important}.shopgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:15px 0}.item{background:#ffffff0d;border:1px solid #ffffff20;border-radius:14px;padding:12px;font-size:13px}.item b{display:block;margin-bottom:5px}.notice{font-size:11px;color:#aab5d2;margin-top:12px;line-height:1.4}
+@media(max-height:720px){.gamewrap{min-height:340px}.app{gap:7px}.panel{padding:9px}}
+</style>
+</head>
+<body><main class="app">
+<header><div class="brand">BUBBLE<span>BURST</span> ✦</div><div class="stats"><div class="pill">⭐ <span id="best">0</span></div><div class="pill">🪙 <span id="coins">0</span></div></div></header>
+<section class="panel"><div class="topline"><div class="level" id="level">LEVEL 1</div><div class="goal" id="goal">Pop 18 bubbles to clear</div><div class="level" id="score">0</div></div><div class="progress"><div class="bar" id="progress"></div></div></section>
+<section class="gamewrap" id="gamewrap"><canvas id="game" aria-label="Bubble shooter game. Drag to aim and release to shoot."></canvas>
+<div class="overlay" id="welcome"><div class="modal"><h1>Ready, aim…<br><span style="color:#55e0ef">POP!</span></h1><p>Match 3 or more bubbles of the same colour. Clear the target to beat each level. Aim, bounce and make every shot count.</p><button id="play">START PLAYING</button><div class="notice">Free to play · No account needed</div></div></div>
+<div class="overlay hidden" id="result"><div class="modal"><h1 id="resultTitle">Level cleared!</h1><p id="resultText">Lovely popping.</p><div class="actions"><button id="continue">NEXT LEVEL</button><button class="secondary" id="retry">REPLAY</button></div></div></div>
+<div class="overlay hidden" id="shop"><div class="modal"><h1>Bubble Boutique</h1><p>Make your game your own. Earn coins by playing and unlock colourful looks.</p><div class="shopgrid"><div class="item"><b>🌈 Rainbow trail</b>250 coins</div><div class="item"><b>🌙 Midnight bubbles</b>400 coins</div><div class="item"><b>✨ Sparkle launcher</b>600 coins</div><div class="item"><b>💎 Crystal theme</b>800 coins</div></div><p class="notice">Optional real-money purchases may be added only after a platform approves the game and its payment setup. Nothing here charges you or the player.</p><button class="secondary" id="closeShop">BACK TO GAME</button></div></div>
+</section>
+<div class="bottom"><div class="hint">↗ Drag to aim · Release to shoot</div><div class="actions"><button class="secondary smallbtn" id="shopBtn">🛍️ SHOP</button><button class="secondary smallbtn" id="soundBtn">🔊 SOUND</button></div></div>
+</main>
+<script>
+(()=>{
+'use strict';
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const $=id=>document.getElementById(id);
+const colors=['#ff5d91','#ffd166','#48d9ed','#9b8cff','#65e6a6','#ff995c'];
+let grid=[],rows=9,cols=9,r=18,spacing=31,offsetX=0,topY=24,shooter={x:0,y:0},aim={x:0,y:-1},drag=false,shots=[],particles=[],current=0,next=0,score=0,level=1,popped=0,target=18,coins=Number(localStorage.bbCoins||0),best=Number(localStorage.bbBest||0),sound=true,active=false,anim=0;
+const randColor=()=>Math.floor(Math.random()*(Math.min(4+Math.floor((level-1)/3),colors.length)));
+function resize(){const rect=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.floor(rect.width*dpr);canvas.height=Math.floor(rect.height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);const w=rect.width,h=rect.height;r=Math.max(13,Math.min(19,w/25));spacing=r*1.72;cols=9;offsetX=(w-(cols-1)*spacing-r*2)/2+r;topY=25;shooter={x:w/2,y:h-r*2.2};draw()}
+function cellX(row,col){return offsetX+col*spacing+(row%2)*spacing/2}
+function cellY(row){return topY+row*spacing*.88}
+function init(){grid=[];rows=Math.min(8+Math.floor(level/3),12);for(let y=0;y<rows;y++){grid[y]=[];for(let x=0;x<cols-(y%2===1?0:0);x++)grid[y][x]=y<Math.max(4,8-Math.floor((level-1)/2))?randColor():null}current=randColor();next=randColor();score=0;popped=0;target=18+level*3;shots=[];particles=[];updateUI();active=true;draw()}
+function updateUI(){$('level').textContent='LEVEL '+level;$('score').textContent=score;$('goal').textContent='Pop '+Math.max(0,target-popped)+' more';$('progress').style.width=Math.min(100,popped/target*100)+'%';$('coins').textContent=coins;$('best').textContent=best}
+function getCell(px,py){let bestCell=null,dist=Infinity;for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){if(grid[y]&&grid[y][x]!==null)continue;const dx=px-cellX(y,x),dy=py-cellY(y),d=dx*dx+dy*dy;if(d<dist){dist=d;bestCell=[y,x]}}return bestCell}
+function neighbours(y,x){return [[y,x-1],[y,x+1],[y-1,x+(y%2?0:-1)],[y-1,x+(y%2?1:0)],[y+1,x+(y%2?0:-1)],[y+1,x+(y%2?1:0)]].filter(([a,b])=>a>=0&&a<rows&&b>=0&&b<cols)}
+function group(y,x,color,seen=new Set()){const key=y+','+x;if(seen.has(key)||!grid[y]||grid[y][x]!==color)return [];seen.add(key);let out=[[y,x]];for(const [a,b] of neighbours(y,x))out=out.concat(group(a,b,color,seen));return out}
+function dropFloating(){let connected=new Set(),stack=[];for(let x=0;x<cols;x++)if(grid[0]&&grid[0][x]!==null)stack.push([0,x]);while(stack.length){const [y,x]=stack.pop(),k=y+','+x;if(connected.has(k)||!grid[y]||grid[y][x]===null)continue;connected.add(k);stack.push(...neighbours(y,x))}let n=0;for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)if(grid[y]&&grid[y][x]!==null&&!connected.has(y+','+x)){burst(cellX(y,x),cellY(y),grid[y][x]);grid[y][x]=null;n++}return n}
+function burst(x,y,c){for(let i=0;i<7;i++){const a=Math.random()*Math.PI*2,v=1+Math.random()*3;particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,c:colors[c]})}}
+function shoot(){if(!active||shots.length)return;const speed=8.5;shots.push({x:shooter.x,y:shooter.y-r*1.5,vx:aim.x*speed,vy:aim.y*speed,c:current});current=next;next=randColor();draw()}
+function settle(s){let cell=getCell(s.x,s.y);if(!cell)return;let [y,x]=cell;grid[y][x]=s.c;let matches=group(y,x,s.c);if(matches.length>=3){for(const [a,b] of matches){burst(cellX(a,b),cellY(a),grid[a][b]);grid[a][b]=null}let fallen=dropFloating();let n=matches.length+fallen;popped+=n;score+=n*10+fallen*15;coins+=Math.max(1,Math.floor(n/4));localStorage.bbCoins=coins;if(score>best){best=score;localStorage.bbBest=best}if(sound&&navigator.vibrate)navigator.vibrate(15)}else{score=Math.max(0,score-2)}updateUI();if(popped>=target){active=false;coins+=15;localStorage.bbCoins=coins;updateUI();showResult(true)}else if(grid[rows-1].some(v=>v!==null)){active=false;showResult(false)}}
+function showResult(win){$('resultTitle').textContent=win?'LEVEL CLEARED!':'SO CLOSE!';$('resultText').textContent=win?'Brilliant popping. You earned 15 bonus coins.':'The bubbles reached the bottom. Give it another go.';$('continue').textContent=win?'NEXT LEVEL':'TRY AGAIN';$('result').classList.remove('hidden')}
+function drawBubble(x,y,color,rad=r){const g=ctx.createRadialGradient(x-r*.35,y-r*.4,1,x,y,rad);g.addColorStop(0,'#ffffff');g.addColorStop(.18,colors[color]);g.addColorStop(1,shade(colors[color]));ctx.beginPath();ctx.arc(x,y,rad,0,Math.PI*2);ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='#ffffff55';ctx.lineWidth=1.2;ctx.stroke();ctx.beginPath();ctx.arc(x-r*.32,y-r*.35,rad*.19,0,Math.PI*2);ctx.fillStyle='#ffffff99';ctx.fill()}
+function shade(hex){let n=parseInt(hex.slice(1),16);return '#'+[n>>16,n>>8&255,n&255].map(v=>Math.max(0,Math.floor(v*.58)).toString(16).padStart(2,'0')).join('')}
+function draw(){const w=canvas.clientWidth,h=canvas.clientHeight;ctx.clearRect(0,0,w,h);ctx.fillStyle='#ffffff08';for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){if(grid[y]&&grid[y][x]!==null)drawBubble(cellX(y,x),cellY(y),grid[y][x])}
+for(const p of particles){ctx.globalAlpha=p.life;ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,3*p.life,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;
+if(active){ctx.strokeStyle='#ffffff55';ctx.setLineDash([5,7]);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(shooter.x,shooter.y-r);let ex=shooter.x+aim.x*90,ey=shooter.y+aim.y*90;if(ex<r||ex>w-r){aim.x=-aim.x;ex=shooter.x+aim.x*90}ctx.lineTo(ex,ey);ctx.stroke();ctx.setLineDash([]);drawBubble(shooter.x,shooter.y-r*1.4,current,r*1.05);drawBubble(w-40,shooter.y-r*1.2,next,r*.7);ctx.fillStyle='#ffffff88';ctx.font='11px system-ui';ctx.fillText('NEXT',w-57,shooter.y-r*2.3)}
+for(const s of shots)drawBubble(s.x,s.y,s.c,r*.92)}
+function frame(){const w=canvas.clientWidth,h=canvas.clientHeight;if(active){for(const s of shots){s.x+=s.vx;s.y+=s.vy;if(s.x<r||s.x>w-r)s.vx*=-1;let hit=s.y<topY;for(let y=0;y<rows&&!hit;y++)for(let x=0;x<cols;x++)if(grid[y]&&grid[y][x]!==null&&Math.hypot(s.x-cellX(y,x),s.y-cellY(y))<r*1.8){hit=true;break}if(hit){settle(s);shots=[];break}}}particles=particles.filter(p=>p.life>0);for(const p of particles){p.x+=p.vx;p.y+=p.vy;p.vy+=.06;p.life-=.035}draw();requestAnimationFrame(frame)}
+function aimAt(x,y){let dx=x-shooter.x,dy=y-(shooter.y-r);if(dy> -15)dy=-15;let len=Math.hypot(dx,dy);aim={x:dx/len,y:dy/len};if(aim.y>-.18)aim.y=-.18;let l=Math.hypot(aim.x,aim.y);aim.x/=l;aim.y/=l;draw()}
+function point(e){const b=canvas.getBoundingClientRect();return {x:e.clientX-b.left,y:e.clientY-b.top}}
+canvas.addEventListener('pointerdown',e=>{if(!active)return;drag=true;canvas.setPointerCapture(e.pointerId);const p=point(e);aimAt(p.x,p.y)});canvas.addEventListener('pointermove',e=>{if(drag){const p=point(e);aimAt(p.x,p.y)}});canvas.addEventListener('pointerup',e=>{if(drag){drag=false;const p=point(e);aimAt(p.x,p.y);shoot()}});canvas.addEventListener('pointercancel',()=>drag=false);
+$('play').onclick=()=>{$('welcome').classList.add('hidden');init()};$('continue').onclick=()=>{$('result').classList.add('hidden');if(popped>=target)level++;init()};$('retry').onclick=()=>{$('result').classList.add('hidden');init()};$('shopBtn').onclick=()=>{$('shop').classList.remove('hidden')};$('closeShop').onclick=()=>{$('shop').classList.add('hidden')};$('soundBtn').onclick=()=>{sound=!sound;$('soundBtn').textContent=sound?'🔊 SOUND':'🔇 SOUND'};
+window.addEventListener('resize',resize);resize();$('coins').textContent=coins;$('best').textContent=best;requestAnimationFrame(frame);
+})();
+</script></body></html>
